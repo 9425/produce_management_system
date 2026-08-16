@@ -1,0 +1,33 @@
+<header class="page-header">
+  <div class="header-left">
+    <div class="logo-block">
+      <img class="logo-img" src="{{ url_for('common.static', filename='images/logo-display.png') }}" alt="贵阳卷烟厂">
+      <div>
+        <div class="workshop-name">{{ workshop_name | default('贵州中烟贵阳卷烟厂') }}</div>
+        <div class="datetime">{% raw %}{{ currentTime }}{% endraw %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <div class="page-title">{{ page_title }}</div>
+    <div class="title-decoration"></div>
+  </div>
+
+  <div class="header-right">
+    <span class="filter-label">区域</span>
+    <select class="filter-select" v-model="filters.area" @change="onFilterChange">
+      <option v-for="item in filterOptions.areas" :key="item" :value="item">{% raw %}{{ item }}{% endraw %}</option>
+    </select>
+
+    <span class="filter-label">机台</span>
+    <select class="filter-select" v-model="filters.machine" @change="onFilterChange">
+      <option v-for="item in filterOptions.machines" :key="item" :value="item">{% raw %}{{ item }}{% endraw %}</option>
+    </select>
+
+    <span class="filter-label">牌号</span>
+    <select class="filter-select" v-model="filters.brand" @change="onFilterChange">
+      <option v-for="item in filterOptions.brands" :key="item" :value="item">{% raw %}{{ item }}{% endraw %}</option>
+    </select>
+  </div>
+</header>

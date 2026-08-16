@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贵州中烟贵阳卷烟厂 - 卷包车间消耗看板</title>
+  <link rel="stylesheet" href="{{ url_for('common.static', filename='css/common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('consumption.static', filename='css/dashboard.css') }}">
+  <script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+  <script src="{{ url_for('common.datav_assets', filename='datav.min.vue.js') }}"></script>
+  <script src="https://unpkg.com/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <dv-full-screen-container class="screen-wrapper consumption-screen screen-ambient">
+      {% include 'partials/dashboard_header.html' %}
+
+      <nav class="material-tabs" :class="{ overview: isOverview }">
+        <div
+          v-for="tab in materialTabs"
+          :key="tab.key"
+          class="material-tab"
+          :class="{ active: materialTab === tab.key, overview: tab.key === 'overview' }"
+          @click="setMaterialTab(tab.key)"
+        >
+          <span class="tab-icon" v-if="tab.key === 'overview'">◆</span>
+          <span class="material-tab-label">{% raw %}{{ tab.label }}{% endraw %}</span>
+          <i class="material-tab-mark" v-if="materialTab === tab.key && !isOverview"></i>
+        </div>
+      </nav>
+
+      <!-- 总览：原四宫格 + 中心 -->
+      <div class="consumption-main" v-if="isOverview">
+        <div
+          v-for="panel in panelsByPosition"
+          :key="panel.key"
+          class="consumption-panel"
+          :class="'panel-' + panel.position"
+        >
+          <dv-border-box-13>
+            <div class="cp-inner">
+              <div class="cp-header">
+                <div class="cp-title-block">
+                  <div class="cp-chart-icon">
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                  </div>
+                  <span class="cp-title">{% raw %}{{ panel.title }}{% endraw %}</span>
+                </div>
+                <div class="cp-slim-toggle" v-if="panel.has_slim_toggle">
+                  <span
+                    class="slim-btn"
+                    :class="{ active: slimType === 'normal' }"
+                    @click="setSlimType('normal')"
+                  >非细支</span>
+                  <span
+                    class="slim-btn"
+                    :class="{ active: slimType === 'slim' }"
+                    @click="setSlimType('slim')"
+                  >细支</span>
+                </div>
+              </div>
+              <div class="cp-stats">
+                <span class="cp-stat-label">2026年度耗量</span>
+                <span class="cp-stat-value">{% raw %}{{ formatAnnual(panel.annual) }}{% endraw %}</span>
+                <span class="cp-stat-unit">{% raw %}{{ panel.unit }}{% endraw %}</span>
+                <span class="cp-yoy" :class="{ up: panel.yoy_up }">
+                  同比 {% raw %}{{ panel.yoy }}{% endraw %}%
+                  <i class="yoy-arrow">▲</i>
+                </span>
+              </div>
+              <div class="cp-chart" :id="'chart-' + panel.key"></div>
+            </div>
+          </dv-border-box-13>
+        </div>
+
+        <div class="consumption-center">
+          <dv-border-box-8>
+            <div class="cc-inner">
+              <div class="cc-hub">
+                <div class="cc-orbit-ring cc-orbit-outer"></div>
+                <div class="cc-orbit-ring cc-orbit-inner"></div>
+                <div class="cc-core">
+                  <div class="cc-core-glow"></div>
+                  <svg class="cc-core-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="rgba(0,200,255,0.9)" d="M6 2h9l3 3v17H6V2zm2 2v15h8V5h-2V4H8zm1 3h6v2H9V7zm0 4h6v2H9v-2zm0 4h4v2H9v-2z"/>
+                  </svg>
+                </div>
+                <div
+                  v-for="bubble in centerBubbles"
+                  :key="bubble.position"
+                  class="cc-bubble"
+                  :class="'bubble-' + bubble.position"
+                >
+                  <div class="cc-bubble-num">{% raw %}{{ bubble.groups }}{% endraw %}<span class="unit">组</span></div>
+                  <div class="cc-bubble-label">{% raw %}{{ bubble.label }}{% endraw %}</div>
+                </div>
+              </div>
+              <div class="cc-targets">
+                <div class="cc-target-card" v-for="item in centerTargets" :key="item.label">
+                  <div class="cc-target-label">{% raw %}{{ item.label }}{% endraw %}</div>
+                  <div class="cc-target-value">
+                    {% raw %}{{ formatTarget(item.value) }}{% endraw %}<span>{% raw %}{{ item.unit }}{% endraw %}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dv-border-box-8>
+        </div>
+      </div>
+
+      <!-- 材料详情：卷烟纸～爆珠 -->
+      <div class="consumption-layout" v-else>
+        <section class="cd-panel monthly-panel">
+          <div class="cd-corner tl"></div>
+          <div class="cd-corner tr"></div>
+          <div class="cd-corner bl"></div>
+          <div class="cd-corner br"></div>
+          <div class="cd-panel-head">
+            <div class="cd-panel-title">
+              本月累计消耗
+              <span class="cd-asof">（截至{% raw %}{{ asOf }}{% endraw %}）</span>
+            </div>
+            <div class="cd-panel-actions">
+              <button
+                class="cd-action-btn"
+                :class="{ active: sortBy === 'deviation' }"
+                @click="setSortBy('deviation')"
+              >按超差排序</button>
+              <button
+                class="cd-action-btn"
+                :class="{ active: sortBy === 'machine' }"
+                @click="setSortBy('machine')"
+              >按机台排序</button>
+              <select class="cd-action-select" v-model="productType" @change="fetchDashboard">
+                <option
+                  v-for="opt in productTypeOptions"
+                  :key="opt.key"
+                  :value="opt.key"
+                >{% raw %}{{ opt.label }}{% endraw %}</option>
+              </select>
+            </div>
+          </div>
+          <div class="cd-table-wrap">
+            <table class="cd-table">
+              <thead>
+                <tr>
+                  <th>机台号</th>
+                  <th>月产量(箱)</th>
+                  <th>耗用量({% raw %}{{ usageUnit }}{% endraw %})</th>
+                  <th>定额({% raw %}{{ unit }}{% endraw %})</th>
+                  <th>月累计消耗({% raw %}{{ unit }}{% endraw %})</th>
+                  <th>超差({% raw %}{{ unit }}{% endraw %})</th>
+                  <th>奖扣</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in monthlyRows" :key="row.machine">
+                  <td>{% raw %}{{ row.machine }}{% endraw %}</td>
+                  <td>{% raw %}{{ row.month_output }}{% endraw %}</td>
+                  <td>{% raw %}{{ formatNum(row.usage) }}{% endraw %}</td>
+                  <td>{% raw %}{{ formatNum(row.quota) }}{% endraw %}</td>
+                  <td>{% raw %}{{ formatNum(row.monthly_consume) }}{% endraw %}</td>
+                  <td :class="signedClass(row.deviation)">
+                    {% raw %}{{ formatSigned(row.deviation) }}{% endraw %}
+                  </td>
+                  <td :class="rewardClass(row.reward)">
+                    {% raw %}{{ formatSigned(row.reward) }}{% endraw %}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="consumption-right">
+          <div class="summary-cards">
+            <!-- 本月耗量目标值 -->
+            <div class="sum-card">
+              <div class="sum-corner tl"></div>
+              <div class="sum-corner tr"></div>
+              <div class="sum-corner bl"></div>
+              <div class="sum-corner br"></div>
+              <div class="sum-head">
+                <span>{% raw %}{{ summary.target.title }}{% endraw %}</span>
+                <i class="sum-dots"><em></em><em></em><em></em><em></em><em></em></i>
+              </div>
+              <div class="sum-body">
+                <div class="sum-icon clipboard"></div>
+                <div class="sum-data">
+                  <div class="sum-row">
+                    <label>{% raw %}{{ summary.target.normal_label }}{% endraw %}:</label>
+                    <strong>{% raw %}{{ formatNum(summary.target.normal_value) }}{% endraw %}</strong>
+                    <span>{% raw %}{{ usageUnit }}{% endraw %}</span>
+                  </div>
+                  <div class="sum-row">
+                    <label>{% raw %}{{ summary.target.slim_label }}{% endraw %}:</label>
+                    <strong>{% raw %}{{ formatNum(summary.target.slim_value) }}{% endraw %}</strong>
+                    <span>{% raw %}{{ usageUnit }}{% endraw %}</span>
+                  </div>
+                </div>
+                <i class="sum-side-dots"><em></em><em></em><em></em><em></em></i>
+              </div>
+            </div>
+
+            <!-- 本月车间总体单箱耗量 -->
+            <div class="sum-card wide">
+              <div class="sum-corner tl"></div>
+              <div class="sum-corner tr"></div>
+              <div class="sum-corner bl"></div>
+              <div class="sum-corner br"></div>
+              <div class="sum-head">
+                <span>{% raw %}{{ summary.workshop.title }}{% endraw %}</span>
+                <i class="sum-dots"><em></em><em></em><em></em><em></em><em></em></i>
+              </div>
+              <div class="sum-body">
+                <div class="sum-icon clipboard"></div>
+                <div class="sum-data split">
+                  <div class="sum-col">
+                    <div class="sum-row">
+                      <label>{% raw %}{{ summary.workshop.normal_label }}{% endraw %}:</label>
+                      <strong>{% raw %}{{ formatNum(summary.workshop.normal_value) }}{% endraw %}</strong>
+                      <span>{% raw %}{{ usageUnit }}{% endraw %}</span>
+                    </div>
+                    <div class="sum-row">
+                      <label>{% raw %}{{ summary.workshop.slim_label }}{% endraw %}:</label>
+                      <strong>{% raw %}{{ formatNum(summary.workshop.slim_value) }}{% endraw %}</strong>
+                      <span>{% raw %}{{ usageUnit }}{% endraw %}</span>
+                    </div>
+                  </div>
+                  <i class="sum-v-dots"><em></em><em></em><em></em><em></em></i>
+                  <div class="sum-col gap-col">
+                    <div class="sum-row">
+                      <label>距目标:</label>
+                      <strong :class="signedClass(summary.workshop.normal_gap)">
+                        {% raw %}{{ formatSigned(summary.workshop.normal_gap) }}{% endraw %}
+                      </strong>
+                      <span>{% raw %}{{ usageUnit }}{% endraw %}</span>
+                    </div>
+                    <div class="sum-row">
+                      <label>距目标:</label>
+                      <strong :class="signedClass(summary.workshop.slim_gap)">
+                        {% raw %}{{ formatSigned(summary.workshop.slim_gap) }}{% endraw %}
+                      </strong>
+                      <span>{% raw %}{{ usageUnit }}{% endraw %}</span>
+                    </div>
+                  </div>
+                </div>
+                <i class="sum-side-dots"><em></em><em></em><em></em><em></em></i>
+              </div>
+            </div>
+
+            <!-- 本月耗量异常机台 -->
+            <div class="sum-card warn">
+              <div class="sum-corner tl"></div>
+              <div class="sum-corner tr"></div>
+              <div class="sum-corner bl"></div>
+              <div class="sum-corner br"></div>
+              <div class="sum-head">
+                <span>{% raw %}{{ summary.abnormal.title }}{% endraw %}</span>
+                <i class="sum-dots"><em></em><em></em><em></em><em></em><em></em></i>
+              </div>
+              <div class="sum-body">
+                <div class="sum-icon alert"></div>
+                <div class="sum-data">
+                  <div class="sum-row">
+                    <label>消耗机台:</label>
+                    <strong>{% raw %}{{ summary.abnormal.consume_groups }}{% endraw %}</strong>
+                    <span>组</span>
+                  </div>
+                  <div class="sum-row">
+                    <label>反节约机台:</label>
+                    <strong>{% raw %}{{ summary.abnormal.waste_groups }}{% endraw %}</strong>
+                    <span>组</span>
+                  </div>
+                </div>
+                <i class="sum-side-dots"><em></em><em></em><em></em><em></em></i>
+              </div>
+            </div>
+          </div>
+
+          <section class="cd-panel daily-panel">
+            <div class="cd-corner tl"></div>
+            <div class="cd-corner tr"></div>
+            <div class="cd-corner bl"></div>
+            <div class="cd-corner br"></div>
+            <div class="cd-panel-head">
+              <div class="cd-panel-title">
+                日消耗详情
+                <span class="cd-asof">（截至{% raw %}{{ asOf }}{% endraw %}）</span>
+              </div>
+              <div class="cd-panel-actions">
+                <select class="cd-action-select" v-model="month" @change="fetchDashboard">
+                  <option v-for="m in monthOptions" :key="m" :value="m">月份选择 {% raw %}{{ m }}{% endraw %}</option>
+                </select>
+                <select class="cd-action-select" v-model="dailyMachine" @change="fetchDashboard">
+                  <option v-for="m in machineOptions" :key="m" :value="m">机台选择 {% raw %}{{ m }}{% endraw %}</option>
+                </select>
+              </div>
+            </div>
+            <div class="cd-table-wrap">
+              <table class="cd-table daily-table">
+                <thead>
+                  <tr>
+                    <th>机台号</th>
+                    <th>日期</th>
+                    <th>日产量(箱)</th>
+                    <th>耗用量({% raw %}{{ usageUnit }}{% endraw %})</th>
+                    <th>定额({% raw %}{{ unit }}{% endraw %})</th>
+                    <th>日消耗({% raw %}{{ unit }}{% endraw %})</th>
+                    <th>超差({% raw %}{{ unit }}{% endraw %})</th>
+                    <th>事件追溯</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, idx) in dailyRows" :key="idx">
+                    <td>{% raw %}{{ row.machine }}{% endraw %}</td>
+                    <td>{% raw %}{{ row.date }}{% endraw %}</td>
+                    <td>{% raw %}{{ row.day_output }}{% endraw %}</td>
+                    <td>{% raw %}{{ formatNum(row.usage) }}{% endraw %}</td>
+                    <td>{% raw %}{{ formatNum(row.quota) }}{% endraw %}</td>
+                    <td>{% raw %}{{ formatNum(row.day_consume) }}{% endraw %}</td>
+                    <td :class="signedClass(row.deviation)">
+                      {% raw %}{{ formatSigned(row.deviation) }}{% endraw %}
+                    </td>
+                    <td class="event-cell">{% raw %}{{ row.event }}{% endraw %}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>总计</td>
+                    <td>—</td>
+                    <td>{% raw %}{{ dailyTotal.day_output }}{% endraw %}</td>
+                    <td>{% raw %}{{ formatNum(dailyTotal.usage) }}{% endraw %}</td>
+                    <td>—</td>
+                    <td>{% raw %}{{ formatNum(dailyTotal.day_consume) }}{% endraw %}</td>
+                    <td :class="signedClass(dailyTotal.deviation)">
+                      {% raw %}{{ formatSigned(dailyTotal.deviation) }}{% endraw %}
+                    </td>
+                    <td>—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {% include 'partials/bottom_nav.html' %}
+    </dv-full-screen-container>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{{ url_for('common.static', filename='js/motion.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/chart-theme.js') }}"></script>
+  <script src="{{ url_for('consumption.static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贵州中烟贵阳卷烟厂 - 卷包车间质量看板</title>
+  <link rel="stylesheet" href="{{ url_for('common.static', filename='css/common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('quality.static', filename='css/dashboard.css') }}">
+  <script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+  <script src="{{ url_for('common.datav_assets', filename='datav.min.vue.js') }}"></script>
+  <script src="https://unpkg.com/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <dv-full-screen-container class="screen-wrapper screen-ambient">
+      {% include 'partials/dashboard_header.html' %}
+
+      <div class="quality-main">
+        <!-- 质量风险预警 -->
+        <div class="quality-panel">
+          <dv-border-box-13>
+            <div class="qd-inner qd-risk-panel">
+              <div class="qrw-header">
+                <div class="qrw-title-block">
+                  <div class="qrw-chart-icon">
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                  </div>
+                  <div class="qrw-title-wrap">
+                    <span class="qrw-title">质量风险预警</span>
+                    <span class="qrw-title-line"><i class="qrw-title-dot"></i></span>
+                  </div>
+                </div>
+                <div class="qrw-period-switch">
+                  <span
+                    v-for="tab in warningTabs"
+                    :key="tab.key"
+                    class="period-link"
+                    :class="{ active: warningTab === tab.key }"
+                    @click="setWarningTab(tab.key)"
+                  >{% raw %}{{ tab.label }}{% endraw %}</span>
+                </div>
+              </div>
+              <div class="qd-body qd-warning-body">
+                <div class="qrw-summary">
+                  <div class="qrw-siren-box">
+                    <div class="qrw-siren">
+                      <div class="qrw-siren-light"></div>
+                      <div class="qrw-siren-body">
+                        <svg class="qrw-lightning" viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill="#001830" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="qrw-count">
+                    <div class="qrw-count-label">今日</div>
+                    <div class="qrw-count-num">
+                      <span class="num">{% raw %}{{ formatWarningCount(warnings.today_pending_count) }}{% endraw %}</span>
+                      <span class="unit">条</span>
+                    </div>
+                    <div class="qrw-count-sub">未处理预警</div>
+                    <div class="qrw-summary-line"></div>
+                  </div>
+                </div>
+                <div class="qrw-list qd-scroll-wrap">
+                  <div class="qd-scroll-inner">
+                    <div class="qrw-item" v-for="item in warnings.items" :key="item.id">
+                      <span class="qrw-status-square" :class="item.status"></span>
+                      <span class="qrw-item-text">{% raw %}{{ item.content }}{% endraw %}</span>
+                      <span class="qrw-item-status" :class="item.status">{% raw %}{{ warningStatusLabel(item.status) }}{% endraw %}</span>
+                      <button class="qrw-detail-btn">查看详情</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dv-border-box-13>
+        </div>
+
+        <!-- 质量系数 -->
+        <div class="quality-panel">
+          <dv-border-box-13>
+            <div class="qd-inner">
+              <div class="qd-panel-header">
+                <div class="qd-title-block">
+                  <div class="qd-icon panel-icon panel-icon-chart" aria-hidden="true"></div>
+                  <span class="qd-title">质量系数</span>
+                </div>
+                <div class="qd-header-actions">
+                  <span
+                    v-for="tab in coefficientTabs"
+                    :key="tab.key"
+                    class="qd-tab"
+                    :class="{ active: coefficientView === tab.key }"
+                    @click="setCoefficientView(tab.key)"
+                  >{% raw %}{{ tab.label }}{% endraw %}</span>
+                  <button class="qd-link-btn">查看详情</button>
+                </div>
+              </div>
+              <div class="qd-body qd-chart-box">
+                <div id="coefficientChart"></div>
+              </div>
+            </div>
+          </dv-border-box-13>
+        </div>
+
+        <!-- 外部信息反馈 -->
+        <div class="quality-panel">
+          <dv-border-box-13>
+            <div class="qd-inner">
+              <div class="qd-panel-header">
+                <div class="qd-title-block">
+                  <div class="qd-icon panel-icon panel-icon-feedback" aria-hidden="true"></div>
+                  <span class="qd-title">外部信息反馈</span>
+                </div>
+                <div class="qd-header-actions">
+                  <span
+                    v-for="tab in feedbackTabs"
+                    :key="tab.key"
+                    class="qd-tab"
+                    :class="{ active: feedbackPeriod === tab.key }"
+                    @click="setFeedbackPeriod(tab.key)"
+                  >{% raw %}{{ tab.label }}{% endraw %}</span>
+                  <button class="qd-link-btn">查看详情</button>
+                </div>
+              </div>
+              <div class="qd-body qd-scroll-wrap">
+                <div class="qd-scroll-inner">
+                  <table class="qd-table">
+                    <thead>
+                      <tr>
+                        <th>反馈日期</th>
+                        <th>来源</th>
+                        <th>工号</th>
+                        <th>品牌</th>
+                        <th>缺陷等级</th>
+                        <th>缺陷名称</th>
+                        <th>数量</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="row in externalFeedback.rows" :key="row.date + row.worker_id">
+                        <td>{% raw %}{{ row.date }}{% endraw %}</td>
+                        <td>{% raw %}{{ row.source }}{% endraw %}</td>
+                        <td>{% raw %}{{ row.worker_id }}{% endraw %}</td>
+                        <td>{% raw %}{{ row.brand }}{% endraw %}</td>
+                        <td>{% raw %}{{ row.defect_level }}{% endraw %}</td>
+                        <td>{% raw %}{{ row.defect_name }}{% endraw %}</td>
+                        <td>{% raw %}{{ row.quantity }}{% endraw %}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </dv-border-box-13>
+        </div>
+
+        <!-- 放行样情况 -->
+        <div class="quality-panel">
+          <dv-border-box-8>
+            <div class="qd-inner qd-sampling-panel">
+              <div class="qrw-header qrs-header">
+                <div class="qrw-title-block">
+                  <div class="qrw-chart-icon">
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                  </div>
+                  <div class="qrw-title-wrap">
+                    <span class="qrw-title">放行样情况</span>
+                    <span class="qrw-title-line"><i class="qrw-title-dot"></i></span>
+                  </div>
+                </div>
+                <div class="qrs-header-right">
+                  <div class="qrs-type-switch">
+                    <span
+                      v-for="tab in sampleTabs"
+                      :key="tab.key"
+                      class="type-link"
+                      :class="{ active: sampleType === tab.key }"
+                      @click="setSampleType(tab.key)"
+                    >{% raw %}{{ tab.label }}{% endraw %}</span>
+                  </div>
+                  <button class="qrf-detail-btn">查看详情</button>
+                </div>
+              </div>
+              <div class="qrf-tab-row">
+                <span
+                  v-for="tab in samplePeriodTabs"
+                  :key="tab.key"
+                  class="qrf-tab"
+                  :class="{ active: samplePeriod === tab.key }"
+                  @click="setSamplePeriod(tab.key)"
+                >{% raw %}{{ tab.label }}{% endraw %}</span>
+              </div>
+              <div class="qd-body qrs-body">
+                <div class="qrs-stats-row">
+                  <div class="qrs-stats-group">
+                    <div class="qrs-stat-item cyan">
+                      <div
+                        class="qrs-stat-num"
+                        data-tween-num
+                        :data-to="releaseSampling.stats.count"
+                      >{% raw %}{{ releaseSampling.stats.count }}{% endraw %}</div>
+                      <div class="qrs-pedestal">
+                        <div class="qrs-pedestal-beam"></div>
+                        <div class="qrs-pedestal-disk"></div>
+                      </div>
+                      <div class="qrs-stat-label">抽检次数</div>
+                    </div>
+                    <div class="qrs-stat-item teal">
+                      <div
+                        class="qrs-stat-num"
+                        data-tween-num
+                        :data-to="releaseSampling.stats.percent_count"
+                      >{% raw %}{{ releaseSampling.stats.percent_count }}{% endraw %}</div>
+                      <div class="qrs-pedestal">
+                        <div class="qrs-pedestal-beam"></div>
+                        <div class="qrs-pedestal-disk"></div>
+                      </div>
+                      <div class="qrs-stat-label">百分个数</div>
+                    </div>
+                    <div class="qrs-stat-item red">
+                      <div
+                        class="qrs-stat-num danger"
+                        data-tween-num
+                        :data-to="releaseSampling.stats.low_score_count"
+                      >{% raw %}{{ releaseSampling.stats.low_score_count }}{% endraw %}</div>
+                      <div class="qrs-pedestal">
+                        <div class="qrs-pedestal-beam"></div>
+                        <div class="qrs-pedestal-disk"></div>
+                      </div>
+                      <div class="qrs-stat-label">≤98分个数</div>
+                    </div>
+                  </div>
+                  <div class="qrs-shift-table-wrap">
+                    <table class="qrs-shift-table">
+                      <thead>
+                        <tr>
+                          <th>班次</th>
+                          <th>100分</th>
+                          <th>≤98分</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>甲班</td>
+                          <td>{% raw %}{{ formatShiftCount(releaseSampling.shift_stats.shift_a.perfect_100) }}{% endraw %}</td>
+                          <td class="danger">{% raw %}{{ formatShiftCount(releaseSampling.shift_stats.shift_a.low_score) }}{% endraw %}</td>
+                        </tr>
+                        <tr>
+                          <td>乙班</td>
+                          <td>{% raw %}{{ formatShiftCount(releaseSampling.shift_stats.shift_b.perfect_100) }}{% endraw %}</td>
+                          <td class="danger">{% raw %}{{ formatShiftCount(releaseSampling.shift_stats.shift_b.low_score) }}{% endraw %}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="qrs-table-wrap qd-scroll-wrap">
+                  <div class="qd-scroll-inner">
+                    <table class="qrs-table">
+                      <thead>
+                        <tr>
+                          <th>取样日期</th>
+                          <th>品牌</th>
+                          <th>机台/班次</th>
+                          <th>主要扣分缺陷</th>
+                          <th>得分</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="row in releaseSampling.rows" :key="row.date + row.machine_shift">
+                          <td>{% raw %}{{ row.date }}{% endraw %}</td>
+                          <td>{% raw %}{{ row.brand }}{% endraw %}</td>
+                          <td>{% raw %}{{ row.machine_shift }}{% endraw %}</td>
+                          <td>{% raw %}{{ row.main_defect }}{% endraw %}</td>
+                          <td :class="scoreClass(row.score)">{% raw %}{{ row.score }}{% endraw %}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dv-border-box-8>
+        </div>
+
+        <!-- 自互检情况 -->
+        <div class="quality-panel">
+          <dv-border-box-8>
+            <div class="qd-inner qd-inspect-panel">
+              <div class="qrw-header qsi-header">
+                <div class="qrw-title-block">
+                  <div class="qrw-chart-icon">
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                  </div>
+                  <div class="qrw-title-wrap">
+                    <span class="qrw-title">自互检情况</span>
+                    <span class="qrw-title-line"><i class="qrw-title-dot"></i></span>
+                  </div>
+                </div>
+                <div class="qsi-header-right">
+                  <div class="qsi-type-switch">
+                    <span
+                      v-for="tab in inspectTypeTabs"
+                      :key="tab.key"
+                      class="type-link"
+                      :class="{ active: inspectType === tab.key }"
+                      @click="setInspectType(tab.key)"
+                    >{% raw %}{{ tab.label }}{% endraw %}</span>
+                  </div>
+                  <button class="qrf-detail-btn">查看详情</button>
+                </div>
+              </div>
+              <div class="qrf-tab-row">
+                <span
+                  v-for="tab in inspectPeriodTabs"
+                  :key="tab.key"
+                  class="qrf-tab"
+                  :class="{ active: inspectPeriod === tab.key }"
+                  @click="setInspectPeriod(tab.key)"
+                >{% raw %}{{ tab.label }}{% endraw %}</span>
+              </div>
+              <div class="qd-body qsi-table-body">
+                <div class="qd-scroll-wrap">
+                  <div class="qd-scroll-inner">
+                    <table class="qsi-table">
+                      <thead>
+                        <tr>
+                          <th>机台</th>
+                          <th>班次</th>
+                          <th>总次数</th>
+                          <th>异常次数</th>
+                          <th>主要异常点</th>
+                          <th>选项</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <template v-for="group in groupedInspectionRows">
+                          <tr
+                            v-for="(row, idx) in group.shifts"
+                            :key="group.machine + '-' + row.shift"
+                            :class="{ 'qsi-group-last': idx === group.shifts.length - 1 }"
+                          >
+                            <td
+                              v-if="idx === 0"
+                              :rowspan="group.shifts.length"
+                              class="qsi-machine-cell"
+                            >{% raw %}{{ group.machine }}{% endraw %}</td>
+                            <td class="qsi-shift-cell">{% raw %}{{ row.shift }}{% endraw %}</td>
+                            <td>{% raw %}{{ row.total }}{% endraw %}</td>
+                            <td :class="{ 'abnormal-num': row.abnormal > 0 }">{% raw %}{{ row.abnormal }}{% endraw %}</td>
+                            <td class="qsi-issue-cell">{% raw %}{{ row.main_issue }}{% endraw %}</td>
+                            <td
+                              v-if="idx === 0"
+                              :rowspan="group.shifts.length"
+                              class="qsi-action-cell"
+                            >
+                              <button class="qsi-view-btn">查看</button>
+                            </td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dv-border-box-8>
+        </div>
+
+        <!-- 翻烟翻库情况 -->
+        <div class="quality-panel">
+          <dv-border-box-12>
+            <div class="qd-inner qd-rework-panel">
+              <div class="qrw-header qrf-header">
+                <div class="qrw-title-block">
+                  <div class="qrw-chart-icon">
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                    <span class="chart-bar"></span>
+                  </div>
+                  <div class="qrw-title-wrap">
+                    <span class="qrw-title">翻烟翻库情况</span>
+                    <span class="qrw-title-line"><i class="qrw-title-dot"></i></span>
+                  </div>
+                </div>
+                <button class="qrf-detail-btn">查看详情</button>
+              </div>
+              <div class="qrf-tab-row">
+                <span
+                  v-for="tab in reworkTabs"
+                  :key="tab.key"
+                  class="qrf-tab"
+                  :class="{ active: reworkPeriod === tab.key }"
+                  @click="setReworkPeriod(tab.key)"
+                >{% raw %}{{ tab.label }}{% endraw %}</span>
+              </div>
+              <div class="qd-body qd-rework-body">
+                <div class="qrf-summary">
+                  <div class="qrf-total">
+                    <span class="num">{% raw %}{{ rework.total_sheets }}{% endraw %}</span><span class="unit">张</span>
+                  </div>
+                  <div class="qrf-cylinder">
+                    <div class="qrf-cylinder-cap"></div>
+                    <div class="qrf-cylinder-body">
+                      <svg class="qrf-building" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="rgba(0,200,255,0.85)" d="M4 21V8l8-4 8 4v13H4zm2-2h12v-9l-6-3-6 3v9zm3-5h2v5H9v-5zm4 0h2v5h-2v-5z"/>
+                      </svg>
+                      <span class="qrf-bubble qrf-bubble-1"></span>
+                      <span class="qrf-bubble qrf-bubble-2"></span>
+                      <span class="qrf-bubble qrf-bubble-3"></span>
+                    </div>
+                  </div>
+                  <div class="qrf-total-label">复检单总数</div>
+                </div>
+                <div class="qrf-ratios">
+                  <div class="qrf-ratio-item" v-for="item in rework.ratios" :key="item.label">
+                    <div class="qrf-ring" :class="item.color" :style="reworkRingStyle(item)"></div>
+                    <div class="qrf-ratio-label">{% raw %}{{ item.label }}{% endraw %}</div>
+                    <div class="qrf-ratio-pct" :class="item.color">{% raw %}{{ item.percent }}{% endraw %}%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dv-border-box-12>
+        </div>
+      </div>{% include 'partials/bottom_nav.html' %}
+    </dv-full-screen-container>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{{ url_for('common.static', filename='js/motion.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/chart-theme.js') }}"></script>
+  <script src="{{ url_for('quality.static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

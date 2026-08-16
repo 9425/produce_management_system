@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贵州中烟贵阳卷烟厂 - 卷包车间生产状态</title>
+  <link rel="stylesheet" href="{{ url_for('common.static', filename='css/common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('production.static', filename='css/dashboard.css') }}">
+  <script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+  <script src="{{ url_for('common.datav_assets', filename='datav.min.vue.js') }}"></script>
+</head>
+<body>
+  <div id="app">
+    <dv-full-screen-container class="screen-wrapper screen-ambient">
+      <!-- 顶部标题栏 -->
+      {% include 'partials/dashboard_header.html' %}
+
+      <!-- 主体内容 -->
+      <div class="main-content">
+        <!-- 左侧通知栏 -->
+        <aside class="sidebar">
+          <!-- 异常预警通知 -->
+          <div class="panel">
+            <dv-border-box-13>
+              <div class="panel-inner">
+                <div class="panel-title">异常预警通知</div>
+                <div class="tab-group">
+                  <div
+                    v-for="tab in warningTabs"
+                    :key="tab.key"
+                    class="tab-btn"
+                    :class="{ active: warningTab === tab.key }"
+                    @click="setWarningTab(tab.key)"
+                  >{% raw %}{{ tab.label }}{% endraw %}</div>
+                </div>
+
+                <div class="warning-summary">
+                  <div class="siren-icon">
+                    <div class="siren-light"></div>
+                    <div class="siren-body"></div>
+                  </div>
+                  <div class="warning-count">
+                    <div class="label">今日未处理预警</div>
+                    <div class="number">
+                      <span data-tween-num :data-to="warnings.today_pending_count">{% raw %}{{ warnings.today_pending_count }}{% endraw %}</span><small>条</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="warning-scroll-wrapper">
+                  <div class="warning-list" v-if="warnings.items && warnings.items.length">
+                    <div
+                      v-for="item in warnings.items"
+                      :key="item.id"
+                      class="warning-card"
+                      :class="item.status"
+                    >
+                      <div class="warning-card-top">
+                        <span class="warning-machine-badge">{% raw %}{{ item.machine }}{% endraw %}</span>
+                        <span class="warning-status-tag" :class="item.status">
+                          {% raw %}{{ warningStatusLabel(item.status) }}{% endraw %}
+                        </span>
+                      </div>
+                      <div class="warning-card-body">
+                        <p class="warning-text">{% raw %}{{ item.content }}{% endraw %}</p>
+                        <button class="warning-detail-btn" type="button">详情</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="warning-empty" v-else>暂无预警</div>
+                </div>
+              </div>
+            </dv-border-box-13>
+          </div>
+
+          <!-- 综合通知 -->
+          <div class="panel">
+            <dv-border-box-8>
+              <div class="panel-inner">
+                <div class="panel-title">综合通知</div>
+                <div class="tab-group">
+                  <div
+                    v-for="tab in notificationTabs"
+                    :key="tab.key"
+                    class="tab-btn"
+                    :class="{ active: notificationTab === tab.key }"
+                    @click="setNotificationTab(tab.key)"
+                  >{% raw %}{{ tab.label }}{% endraw %}</div>
+                </div>
+                <div class="notification-scroll-wrapper">
+                  <div class="notify-list" v-if="notifications.length">
+                    <div
+                      class="notify-row"
+                      v-for="(item, index) in notifications"
+                      :key="item.id"
+                    >
+                      <div class="notify-index">{% raw %}{{ index + 1 }}{% endraw %}</div>
+                      <div class="notify-main">
+                        <div class="notify-title-text">{% raw %}{{ item.title }}{% endraw %}</div>
+                        <div class="notify-meta">
+                          <span class="notify-time">{% raw %}{{ formatNotifyTime(item.time) }}{% endraw %}</span>
+                          <span class="notify-dot">·</span>
+                          <span class="notify-status">{% raw %}{{ item.status }}{% endraw %}</span>
+                        </div>
+                      </div>
+                      <button class="notify-action-btn" type="button">查看</button>
+                    </div>
+                  </div>
+                  <div class="notify-empty" v-else>暂无通知</div>
+                </div>
+              </div>
+            </dv-border-box-8>
+          </div>
+        </aside>
+
+        <!-- 右侧运行情况 -->
+        <main class="main-area">
+          <div class="operation-panel">
+            <dv-border-box-12>
+              <div class="operation-inner">
+                <div class="operation-header">
+                  <div class="operation-title">运行情况</div>
+                  <div class="status-filters">
+                    <button
+                      v-for="opt in statusFilterOptions"
+                      :key="opt.key"
+                      class="status-filter-btn"
+                      :class="{ active: machineStatusFilter === opt.key }"
+                      @click="setMachineStatusFilter(opt.key)"
+                    >{% raw %}{{ opt.label }}{% endraw %}</button>
+                    <span class="view-dimension">按项目维度查看 ▾</span>
+                  </div>
+                </div>
+
+                <div class="machine-scroll-wrapper">
+                  <div class="machine-grid">
+                  <div
+                    v-for="machine in machines"
+                    :key="machine.id"
+                    class="machine-card"
+                    :class="machine.status"
+                  >
+                    <div class="machine-card-header">
+                      <div class="machine-title">
+                        <span class="machine-id">{% raw %}{{ machine.id }}{% endraw %}</span>
+                        <span class="machine-brand">{% raw %}{{ machine.brand }}{% endraw %}</span>
+                      </div>
+                      <button class="detail-btn">查看详情</button>
+                    </div>
+                    <div class="machine-body">
+                      <div class="status-bar">
+                        <svg class="machine-status-icon" :class="machine.status" viewBox="0 0 24 64" xmlns="http://www.w3.org/2000/svg">
+                          <path class="icon-part" d="M0 0 H18 V6 H6 V26 H0 Z"/>
+                          <circle class="icon-part" cx="3" cy="32" r="3.5"/>
+                          <path class="icon-part" d="M0 38 H6 V58 H18 V64 H0 Z"/>
+                        </svg>
+                      </div>
+                      <div class="machine-data">
+                        <div class="data-row">卷制产量：{% raw %}{{ formatNumber(machine.rolling_output) }}{% endraw %}支</div>
+                        <div class="data-row">包装产量：{% raw %}{{ formatNumber(machine.packing_output) }}{% endraw %}条</div>
+                        <div class="data-row">今日产量：{% raw %}{{ machine.today_output }}{% endraw %}箱</div>
+                        <div class="data-row data-row-warning" v-if="machine.pending_warnings > 0">
+                          <span class="warning-label">异常未处理预警：</span><span class="warning-value">{% raw %}{{ machine.pending_warnings }}{% endraw %}条</span>
+                        </div>
+                        <div class="data-row data-row-normal" v-else>异常未处理预警：0条</div>
+                      </div>
+                    </div>
+                  </div>
+                  </div>
+                </div>
+
+                <div class="operation-footer">
+                  <label class="view-toggle">
+                    <input type="radio" name="viewMode" value="top" v-model="viewMode"> 俯视图
+                  </label>
+                  <label class="view-toggle">
+                    <input type="radio" name="viewMode" value="warning" v-model="viewMode"> 异常预警
+                  </label>
+                </div>
+              </div>
+            </dv-border-box-12>
+          </div>
+        </main>
+      </div>
+
+      {% include 'partials/bottom_nav.html' %}
+    </dv-full-screen-container>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{{ url_for('common.static', filename='js/motion.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('production.static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

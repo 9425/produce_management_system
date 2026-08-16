@@ -1,0 +1,865 @@
+/* 产量看板专用样式 */
+.output-main {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 16px;
+}
+
+.output-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.output-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* KPI 卡片 */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.kpi-card {
+  background: rgba(2, 18, 45, 0.92);
+  border: 1px solid rgba(26, 140, 255, 0.35);
+  border-radius: 2px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  min-height: 88px;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(0, 180, 255, 0.12) 0%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'%3E%3Cg fill='none' stroke='%231a6dff' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M14 4l14 8v16l-14 8L0 28V12z'/%3E%3Cpath d='M42 4l14 8v16l-14 8L28 28V12z'/%3E%3Cpath d='M28 24l14 8v16l-14 8L14 48V32z'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.kpi-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kpi-corner-tl {
+  top: 0;
+  left: 0;
+  border-top: 2px solid rgba(0, 220, 255, 0.75);
+  border-left: 2px solid rgba(0, 220, 255, 0.75);
+}
+
+.kpi-corner-tr {
+  top: 0;
+  right: 0;
+  border-top: 2px solid rgba(0, 220, 255, 0.75);
+  border-right: 2px solid rgba(0, 220, 255, 0.75);
+}
+
+.kpi-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 2px solid rgba(0, 220, 255, 0.45);
+  border-left: 2px solid rgba(0, 220, 255, 0.45);
+}
+
+.kpi-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 2px solid rgba(0, 220, 255, 0.45);
+  border-right: 2px solid rgba(0, 220, 255, 0.45);
+}
+
+.kpi-glow {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  height: 20px;
+  background: radial-gradient(ellipse, rgba(0, 200, 255, 0.35) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kpi-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.kpi-3d {
+  position: relative;
+  width: 56px;
+  height: 58px;
+}
+
+.kpi-base {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 28px;
+}
+
+.kpi-base-layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) perspective(60px) rotateX(58deg);
+  display: block;
+  border: 1px solid rgba(0, 200, 255, 0.35);
+  box-shadow: 0 0 8px rgba(0, 160, 255, 0.2);
+}
+
+.kpi-base-layer.l3 {
+  bottom: 0;
+  width: 52px;
+  height: 14px;
+  background: linear-gradient(180deg, rgba(0, 120, 200, 0.55) 0%, rgba(0, 60, 120, 0.75) 100%);
+}
+
+.kpi-base-layer.l2 {
+  bottom: 9px;
+  width: 42px;
+  height: 12px;
+  background: linear-gradient(180deg, rgba(0, 150, 220, 0.6) 0%, rgba(0, 80, 150, 0.8) 100%);
+}
+
+.kpi-base-layer.l1 {
+  bottom: 17px;
+  width: 32px;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(0, 180, 255, 0.65) 0%, rgba(0, 100, 180, 0.85) 100%);
+}
+
+.kpi-cube-box {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 44px;
+}
+
+.kpi-orbit-ring {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 46px;
+  height: 14px;
+  margin-left: -23px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+  box-shadow: 0 0 6px rgba(0, 220, 255, 0.3);
+  animation: kpiOrbitPulse 3.6s ease-in-out infinite;
+}
+
+.kpi-orbit-dot {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 14px rgba(0, 220, 255, 0.6);
+  z-index: 3;
+  animation: kpiDotBlink 2.4s ease-in-out infinite;
+}
+
+.kpi-cube {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%) rotateY(-22deg) rotateX(8deg);
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(145deg, #6ef0ff 0%, #28b8e8 35%, #0d7fb8 70%, #065a8f 100%);
+  border: 1px solid rgba(150, 240, 255, 0.5);
+  box-shadow:
+    0 0 16px rgba(0, 200, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 4px rgba(0, 60, 120, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-cube::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -5px;
+  width: 8px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(40, 180, 230, 0.8) 0%, rgba(10, 90, 140, 0.9) 100%);
+  transform: skewY(-30deg);
+  transform-origin: top left;
+}
+
+.kpi-cube::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: linear-gradient(90deg, rgba(120, 240, 255, 0.7) 0%, rgba(60, 200, 240, 0.5) 100%);
+  transform: skewX(-30deg);
+  transform-origin: bottom left;
+}
+
+.kpi-gear-svg {
+  width: 18px;
+  height: 18px;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+}
+
+.kpi-data {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-value {
+  font-size: 36px;
+  font-weight: bold;
+  font-style: italic;
+  color: #5dffe8;
+  line-height: 1.05;
+  font-family: var(--font-number);
+  text-shadow: 0 0 12px rgba(0, 220, 255, 0.35);
+  letter-spacing: 0.5px;
+}
+
+.kpi-label {
+  font-size: 14px;
+  color: #fff;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* 品牌产量进度 */
+.progress-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.progress-inner {
+  height: 100%;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.progress-header-brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 60, 120, 0.25) 0%, transparent 100%),
+    repeating-linear-gradient(90deg, rgba(26, 109, 255, 0.06) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(0deg, rgba(26, 109, 255, 0.06) 0 1px, transparent 1px 16px);
+  border-bottom: 1px solid rgba(26, 109, 255, 0.2);
+}
+
+.progress-title-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-chart-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 200, 255, 0.5);
+  background: radial-gradient(circle, rgba(0, 120, 200, 0.35) 0%, rgba(0, 40, 80, 0.6) 100%);
+  box-shadow: 0 0 12px rgba(0, 180, 255, 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding-bottom: 7px;
+  flex-shrink: 0;
+}
+
+.progress-chart-icon .chart-bar {
+  display: block;
+  width: 4px;
+  background: linear-gradient(180deg, #7ee8ff 0%, #1a9fd4 100%);
+  border-radius: 1px 1px 0 0;
+}
+
+.progress-chart-icon .chart-bar:nth-child(1) { height: 8px; }
+.progress-chart-icon .chart-bar:nth-child(2) { height: 12px; }
+.progress-chart-icon .chart-bar:nth-child(3) { height: 10px; }
+
+.progress-title-text {
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.progress-period-switch {
+  display: flex;
+  gap: 14px;
+  font-size: 16px;
+}
+
+.progress-period-switch .period-link {
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: color 0.2s;
+  user-select: none;
+}
+
+.progress-period-switch .period-link.active {
+  color: #fff;
+  text-shadow: 0 0 8px rgba(0, 200, 255, 0.5);
+}
+
+.progress-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.progress-list::-webkit-scrollbar-thumb {
+  background: rgba(26, 109, 255, 0.55);
+  border-radius: 2px;
+}
+
+.progress-card {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  background: rgba(4, 25, 60, 0.72);
+  border: 1px solid rgba(26, 109, 255, 0.28);
+  border-radius: 3px;
+}
+
+.progress-card:hover {
+  border-color: rgba(0, 229, 255, 0.4);
+  background: rgba(4, 35, 80, 0.85);
+}
+
+.progress-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.progress-brand {
+  min-width: 0;
+  flex: 1;
+  color: #fff;
+  font-size: var(--fs-body, 13px);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.progress-percent {
+  flex-shrink: 0;
+  color: var(--accent-cyan);
+  font-size: var(--fs-subtitle, 15px);
+  font-family: var(--font-number);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.hex-bar-track {
+  width: 100%;
+  height: 14px;
+  position: relative;
+  background: linear-gradient(180deg, rgba(0, 50, 100, 0.5) 0%, rgba(0, 20, 45, 0.8) 100%);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.hex-bar-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border: 1px solid rgba(26, 109, 255, 0.18);
+  pointer-events: none;
+}
+
+.hex-bar-fill {
+  height: 100%;
+  width: 0%;
+  min-width: 0;
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 28%),
+    linear-gradient(180deg, #7ef0ff 0%, #3ec8f0 35%, #1a9fd4 65%, #0a6a9e 100%);
+  box-shadow: 0 0 14px rgba(0, 200, 255, 0.5), inset 0 -2px 4px rgba(0, 60, 120, 0.3);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.hex-bar-cap {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 12px;
+  height: 100%;
+  background: linear-gradient(180deg, #a8f5ff 0%, #5ed8f5 45%, #2ab0e0 100%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  filter: drop-shadow(0 0 4px rgba(0, 230, 255, 0.7));
+}
+
+/* 机台产量排行 */
+.ranking-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ranking-inner {
+  height: 100%;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 60, 120, 0.25) 0%, transparent 100%),
+    repeating-linear-gradient(90deg, rgba(26, 109, 255, 0.06) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(0deg, rgba(26, 109, 255, 0.06) 0 1px, transparent 1px 16px);
+  border-bottom: 1px solid rgba(26, 109, 255, 0.2);
+}
+
+.ranking-title-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ranking-title-text {
+  font-size: var(--fs-title, 17px);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.rank-filter-dropdowns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rank-filter-select {
+  padding: 4px 10px;
+  font-size: var(--fs-tab, 13px);
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(4, 30, 70, 0.65);
+  border: 1px solid rgba(26, 109, 255, 0.35);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+
+.rank-filter-select.active {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(0, 140, 220, 0.7) 0%, rgba(0, 90, 170, 0.85) 100%);
+  border-color: rgba(0, 200, 255, 0.55);
+  box-shadow: 0 0 10px rgba(0, 180, 255, 0.25);
+}
+
+.ranking-scroll-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.rank-list {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rank-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rank-list::-webkit-scrollbar-thumb {
+  background: rgba(26, 109, 255, 0.55);
+  border-radius: 2px;
+}
+
+.rank-card {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: rgba(4, 25, 60, 0.78);
+  border: 1px solid rgba(26, 109, 255, 0.28);
+  border-radius: 3px;
+  flex-shrink: 0;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.rank-card:hover {
+  border-color: rgba(0, 229, 255, 0.45);
+  background: rgba(4, 35, 80, 0.88);
+}
+
+.rank-card.rank-1 {
+  border-color: rgba(255, 196, 77, 0.45);
+  background: linear-gradient(90deg, rgba(255, 196, 77, 0.12), rgba(4, 25, 60, 0.78) 42%);
+}
+
+.rank-card.rank-2 {
+  border-color: rgba(180, 210, 230, 0.35);
+  background: linear-gradient(90deg, rgba(180, 210, 230, 0.1), rgba(4, 25, 60, 0.78) 42%);
+}
+
+.rank-card.rank-3 {
+  border-color: rgba(205, 127, 50, 0.4);
+  background: linear-gradient(90deg, rgba(205, 127, 50, 0.1), rgba(4, 25, 60, 0.78) 42%);
+}
+
+.rank-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 3px 6px;
+  font-size: var(--fs-meta, 11px);
+  font-family: var(--font-number);
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 120, 220, 0.4);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 2px;
+  letter-spacing: 0.3px;
+}
+
+.rank-card.rank-1 .rank-no {
+  background: rgba(255, 180, 40, 0.28);
+  border-color: rgba(255, 196, 77, 0.65);
+  color: #ffd27a;
+}
+
+.rank-card.rank-2 .rank-no {
+  background: rgba(180, 210, 230, 0.2);
+  border-color: rgba(200, 220, 235, 0.5);
+  color: #d7e8f5;
+}
+
+.rank-card.rank-3 .rank-no {
+  background: rgba(205, 127, 50, 0.22);
+  border-color: rgba(220, 150, 80, 0.55);
+  color: #e0a86a;
+}
+
+.rank-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rank-machine {
+  font-size: var(--fs-body, 13px);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.rank-brand {
+  font-size: var(--fs-meta, 11px);
+  color: var(--text-secondary);
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.rank-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.rank-output {
+  font-size: var(--fs-subtitle, 15px);
+  font-family: var(--font-number);
+  font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.rank-view-btn {
+  padding: 2px 8px;
+  font-size: var(--fs-meta, 11px);
+  font-family: var(--font-ui);
+  color: var(--accent-cyan);
+  background: transparent;
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rank-view-btn:hover {
+  background: rgba(0, 180, 255, 0.15);
+  border-color: var(--accent-cyan);
+  color: #fff;
+}
+
+.rank-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: var(--fs-body, 13px);
+}
+
+/* 预排产量表格 */
+.schedule-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.schedule-inner {
+  height: 100%;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.schedule-title {
+  font-size: 19px;
+  font-weight: bold;
+  color: var(--accent-cyan);
+}
+
+.schedule-update {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.schedule-scroll-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.schedule-table-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.schedule-table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid rgba(26, 109, 255, 0.2);
+  padding: 8px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.schedule-table th {
+  background: rgba(4, 30, 70, 0.9);
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+
+.schedule-table th.date-header {
+  padding: 6px 8px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.schedule-table th.date-header .date-label {
+  color: rgba(120, 210, 255, 0.95);
+  font-size: 14px;
+}
+
+.schedule-table th.date-header .weekday-label {
+  color: rgba(120, 210, 255, 0.75);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.schedule-table tbody tr:nth-child(odd) td {
+  background: rgba(4, 20, 50, 0.5);
+}
+
+.schedule-table tbody tr:nth-child(even) td {
+  background: rgba(4, 30, 70, 0.35);
+}
+
+.schedule-table .brand-col {
+  text-align: left;
+  color: var(--text-primary);
+  min-width: 120px;
+}
+
+.schedule-table .daily-cell {
+  line-height: 1.4;
+}
+
+.schedule-table .daily-plan {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.schedule-table .daily-actual {
+  color: var(--text-primary);
+}
+
+.schedule-table .deviation-negative {
+  color: var(--accent-red);
+}
+
+.schedule-table .deviation-positive {
+  color: var(--accent-green);
+}
+
+.schedule-table tfoot td {
+  background: rgba(0, 80, 160, 0.35) !important;
+  color: var(--accent-cyan);
+  font-weight: bold;
+}
+
+.schedule-table .total-label {
+  text-align: left;
+}
+
+.panel .border-box-content {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.output-sidebar .panel,
+.output-right .schedule-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.output-sidebar .panel .dv-border-box-13,
+.output-sidebar .panel .dv-border-box-8,
+.schedule-panel .dv-border-box-12 {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+@keyframes kpiOrbitPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(0, 220, 255, 0.25); opacity: 0.85; }
+  50% { box-shadow: 0 0 12px rgba(0, 220, 255, 0.55); opacity: 1; }
+}
+
+@keyframes kpiDotBlink {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-orbit-ring,
+  .kpi-orbit-dot {
+    animation: none !important;
+  }
+}
