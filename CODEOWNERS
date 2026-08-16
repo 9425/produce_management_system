@@ -1,0 +1,20 @@
+# CODEOWNERS — module ownership for review routing
+# Replace @placeholders with real GitHub usernames/teams when known.
+
+# Platform / shell (high conflict — small PRs only)
+/DataV-master/production_system/app/common/ @platform-owners
+/DataV-master/production_system/config.py @platform-owners
+/DataV-master/production_system/app/__init__.py @platform-owners
+/DataV-master/production_system/run.py @platform-owners
+/DataV-master/production_system/docs/ @platform-owners
+/CODEOWNERS @platform-owners
+
+# Domain modules — owners may change adapters/real.py freely
+/DataV-master/production_system/app/modules/home/ @home-owners
+/DataV-master/production_system/app/modules/production/ @production-owners
+/DataV-master/production_system/app/modules/output/ @output-owners
+/DataV-master/production_system/app/modules/quality/ @quality-owners
+/DataV-master/production_system/app/modules/consumption/ @consumption-owners
+
+# Contracts: changes require module owner + platform review
+/DataV-master/production_system/docs/contracts/ @platform-owners

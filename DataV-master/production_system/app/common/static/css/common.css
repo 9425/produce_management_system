@@ -520,7 +520,6 @@ html, body, #app {
 }
 
 /* Compact KPIs / status figures */
-.sc-num,
 .machine-no,
 .status-count,
 .sum-value,
@@ -539,7 +538,7 @@ html, body, #app {
 .progress-percent,
 .area-label,
 .consum-unit,
-.sc-num small,
+.st-val small,
 .qrw-count-num .unit {
   font-size: var(--fs-label) !important;
   font-family: var(--font-ui) !important;

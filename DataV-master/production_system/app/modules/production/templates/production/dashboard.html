@@ -35,16 +35,11 @@
                 </div>
 
                 <div class="warning-summary">
-                  <div class="siren-icon">
-                    <div class="siren-light"></div>
-                    <div class="siren-body"></div>
-                  </div>
-                  <div class="warning-count">
-                    <div class="label">今日未处理预警</div>
-                    <div class="number">
-                      <span data-tween-num :data-to="warnings.today_pending_count">{% raw %}{{ warnings.today_pending_count }}{% endraw %}</span><small>条</small>
-                    </div>
-                  </div>
+                  <i class="warning-summary-dot" aria-hidden="true"></i>
+                  <span class="warning-summary-label">今日未处理预警</span>
+                  <strong class="warning-summary-num">
+                    <span data-tween-num :data-to="warnings.today_pending_count">{% raw %}{{ warnings.today_pending_count }}{% endraw %}</span><small>条</small>
+                  </strong>
                 </div>
 
                 <div class="warning-scroll-wrapper">
@@ -187,7 +182,7 @@
     </dv-full-screen-container>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{{ url_for('common.static', filename='js/vendor/gsap.min.js') }}"></script>
   <script src="{{ url_for('common.static', filename='js/motion.js') }}"></script>
   <script src="{{ url_for('common.static', filename='js/common.js') }}"></script>
   <script src="{{ url_for('production.static', filename='js/dashboard.js') }}"></script>

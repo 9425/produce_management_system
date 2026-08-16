@@ -341,6 +341,10 @@ window.DashboardMotion = (function () {
    * Free GSAP core only; no Club plugins required.
    */
   function playCenterStage(rootSelector) {
+    if (window.HubStage && typeof window.HubStage.init === 'function') {
+      window.HubStage.init(rootSelector || '#centerStage')
+      return
+    }
     if (!ready() || reducedMotion()) return
     if (centerStageStarted) return
     var root = resolveEl(rootSelector || '#centerStage') || resolveEl('.center-stage')

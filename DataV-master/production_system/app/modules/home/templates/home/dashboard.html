@@ -50,14 +50,17 @@
             <div class="prod-divider"></div>
             <div class="prod-body">
               <aside class="prod-aside">
-                <div class="prod-siren-frame">
-                  <div class="prod-siren">
-                    <div class="prod-siren-dome">
+                <div class="prod-siren-frame" aria-hidden="true">
+                  <div class="alert-orb crystal-orb" id="prodAlertOrb">
+                    <i class="orb-ring r1"></i>
+                    <i class="orb-ring r2"></i>
+                    <i class="orb-ring r3"></i>
+                    <div class="crystal-core">
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                        <path d="M12 2.5L20 8v8l-8 5.5L4 16V8l8-5.5zm0 3.2L7.2 9v6l4.8 3.3L16.8 15V9L12 5.7z"/>
+                        <path d="M11.2 9.2h1.6v4.2h-1.6zm0 5.4h1.6V16h-1.6z"/>
                       </svg>
                     </div>
-                    <div class="prod-siren-base"></div>
                   </div>
                 </div>
                 <div class="prod-metric">
@@ -80,48 +83,49 @@
               </aside>
               <div class="prod-main">
                 <div class="prod-area-block">
-                  <div class="area-title">各区域预警处理进度：</div>
-                  <div class="area-list">
-                    <div class="area-row" v-for="item in production.area_progress" :key="item.area">
-                      <span class="area-label">{% raw %}{{ item.area }}{% endraw %}</span>
-                      <div class="hex-bar">
-                        <div
-                          class="hex-bar-fill"
-                          data-tween-progress
-                          :data-to="areaPercent(item)"
-                        >
-                          <i class="hex-bar-cap"></i>
-                        </div>
-                      </div>
-                      <span class="area-count">({% raw %}{{ pad2(item.done) }}/{{ pad2(item.total) }}{% endraw %})</span>
-                    </div>
+                  <div class="area-title-row">
+                    <div class="area-title">各区域预警处理进度</div>
+                    <div class="area-title-hint">已处理条数 / 预警总数</div>
                   </div>
+                  <div class="area-chart-host" id="areaProgressChart"></div>
                 </div>
-                <div class="status-grid">
-                  <div class="status-cell normal">
-                    <span class="sc-tag">正常</span>
-                    <span class="sc-num">
-                      <span data-tween-num data-pad="2" :data-to="production.status_counts.normal">{% raw %}{{ pad2(production.status_counts.normal) }}{% endraw %}</span><small>组</small>
+                <div class="status-strip">
+                  <button type="button" class="status-chip normal" @click="goDetail('production')">
+                    <i class="status-dot"></i>
+                    <span class="st-meta">
+                      <span class="st-tag">正常</span>
+                      <strong class="st-val">
+                        <span data-tween-num data-pad="2" :data-to="production.status_counts.normal">{% raw %}{{ pad2(production.status_counts.normal) }}{% endraw %}</span><small>组</small>
+                      </strong>
                     </span>
-                  </div>
-                  <div class="status-cell warning">
-                    <span class="sc-tag">预警</span>
-                    <span class="sc-num">
-                      <span data-tween-num data-pad="2" :data-to="production.status_counts.warning">{% raw %}{{ pad2(production.status_counts.warning) }}{% endraw %}</span><small>组</small>
+                  </button>
+                  <button type="button" class="status-chip warning" @click="goDetail('production')">
+                    <i class="status-dot"></i>
+                    <span class="st-meta">
+                      <span class="st-tag">预警</span>
+                      <strong class="st-val">
+                        <span data-tween-num data-pad="2" :data-to="production.status_counts.warning">{% raw %}{{ pad2(production.status_counts.warning) }}{% endraw %}</span><small>组</small>
+                      </strong>
                     </span>
-                  </div>
-                  <div class="status-cell maintenance">
-                    <span class="sc-tag">维修</span>
-                    <span class="sc-num">
-                      <span data-tween-num data-pad="2" :data-to="production.status_counts.maintenance">{% raw %}{{ pad2(production.status_counts.maintenance) }}{% endraw %}</span><small>组</small>
+                  </button>
+                  <button type="button" class="status-chip maintenance" @click="goDetail('production')">
+                    <i class="status-dot"></i>
+                    <span class="st-meta">
+                      <span class="st-tag">维修</span>
+                      <strong class="st-val">
+                        <span data-tween-num data-pad="2" :data-to="production.status_counts.maintenance">{% raw %}{{ pad2(production.status_counts.maintenance) }}{% endraw %}</span><small>组</small>
+                      </strong>
                     </span>
-                  </div>
-                  <div class="status-cell offline">
-                    <span class="sc-tag">离线</span>
-                    <span class="sc-num">
-                      <span data-tween-num data-pad="2" :data-to="production.status_counts.offline">{% raw %}{{ pad2(production.status_counts.offline) }}{% endraw %}</span><small>组</small>
+                  </button>
+                  <button type="button" class="status-chip offline" @click="goDetail('production')">
+                    <i class="status-dot"></i>
+                    <span class="st-meta">
+                      <span class="st-tag">离线</span>
+                      <strong class="st-val">
+                        <span data-tween-num data-pad="2" :data-to="production.status_counts.offline">{% raw %}{{ pad2(production.status_counts.offline) }}{% endraw %}</span><small>组</small>
+                      </strong>
                     </span>
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>
@@ -142,36 +146,35 @@
             </div>
             <div class="prod-divider"></div>
             <div class="output-metrics">
-              <div class="metric-box">
-                <div class="metric-icon">
-                  <div class="gear-platform"></div>
-                  <div class="gear-orbit"></div>
-                  <div class="gear-core"></div>
-                </div>
-                <div class="metric-info">
-                  <div
-                    class="metric-num"
+              <button type="button" class="metric-card" @click="goDetail('output')">
+                <span class="metric-label">本月计划</span>
+                <div class="metric-value-row">
+                  <strong
+                    class="om-num"
                     data-tween-num
                     :data-to="output.month_plan"
-                  >{% raw %}{{ formatNumber(output.month_plan) }}{% endraw %}</div>
-                  <div class="metric-desc">本月计划产量（箱）</div>
+                  >{% raw %}{{ formatNumber(output.month_plan) }}{% endraw %}</strong>
+                  <span class="metric-unit">{% raw %}{{ output.unit || '箱' }}{% endraw %}</span>
                 </div>
-              </div>
-              <div class="metric-box glow">
-                <div class="metric-icon">
-                  <div class="gear-platform"></div>
-                  <div class="gear-orbit"></div>
-                  <div class="gear-core"></div>
-                </div>
-                <div class="metric-info">
-                  <div
-                    class="metric-num"
+              </button>
+              <button type="button" class="metric-card accent" @click="goDetail('output')">
+                <span class="metric-label">本月当前</span>
+                <div class="metric-value-row">
+                  <strong
+                    class="om-num"
                     data-tween-num
                     :data-to="output.month_current"
-                  >{% raw %}{{ formatNumber(output.month_current) }}{% endraw %}</div>
-                  <div class="metric-desc">本月当前产量（箱）</div>
+                  >{% raw %}{{ formatNumber(output.month_current) }}{% endraw %}</strong>
+                  <span class="metric-unit">{% raw %}{{ output.unit || '箱' }}{% endraw %}</span>
                 </div>
-              </div>
+              </button>
+              <button type="button" class="metric-card rate" @click="goDetail('output')">
+                <span class="metric-label">完成率</span>
+                <div class="metric-value-row">
+                  <strong class="om-rate">{% raw %}{{ outputCompletionRate }}{% endraw %}</strong>
+                  <span class="metric-unit">%</span>
+                </div>
+              </button>
             </div>
             <div class="brand-progress">
               <div class="brand-progress-head">
@@ -181,72 +184,63 @@
                   <span>异常状态</span>
                 </div>
               </div>
-              <div class="brand-chart">
-                <div class="brand-yaxis">
-                  <span>%</span>
-                  <span>100</span>
-                  <span>75</span>
-                  <span>50</span>
-                  <span>25</span>
-                  <span>0</span>
-                </div>
-                <div class="brand-plot">
-                  <div class="brand-grid">
-                    <i></i><i></i><i></i><i></i><i></i>
-                  </div>
-                  <div class="brand-bars">
-                    <div
-                      class="brand-bar"
-                      v-for="bar in output.bars"
-                      :key="bar.id"
-                      :class="{ abnormal: bar.abnormal }"
-                    >
-                      <div class="brand-col">
-                        <div
-                          class="brand-fill"
-                          data-tween-progress
-                          data-prop="height"
-                          :data-to="bar.percent"
-                        >
-                          <i class="brand-cap"></i>
-                        </div>
-                      </div>
-                      <div class="brand-id">{% raw %}{{ bar.id }}{% endraw %}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <div class="brand-chart-host" id="brandOutputChart"></div>
             </div>
           </section>
         </div>
 
         <!-- 中栏 -->
         <div class="home-col home-col-center">
-          <div class="center-stage" id="centerStage">
+          <div class="center-stage" id="centerStage" :class="{ alert: hubAlert }">
+            <canvas class="hub-canvas" id="hubCanvas" aria-hidden="true"></canvas>
+            <div class="hub-three" id="hubThree" aria-hidden="true"></div>
             <div class="stage-grid"></div>
-            <div class="stage-scan"></div>
             <div class="stage-ring r1"><i class="ring-dash"></i></div>
             <div class="stage-ring r2"><i class="ring-dash"></i></div>
             <div class="stage-ring r3"><i class="ring-tick"></i></div>
-            <div class="stage-beam"></div>
-            <div class="stage-particles" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-            <div class="stage-pedestal">
-              <div class="pedestal-top"></div>
-              <div class="pedestal-mid"></div>
-              <div class="pedestal-base"></div>
-            </div>
-            <div class="stage-cube">
-              <span></span><span></span><span></span>
-            </div>
-            <div class="stage-orbit">
-              <div class="orbit-avatar a1"><i></i></div>
-              <div class="orbit-avatar a2"><i></i></div>
-              <div class="orbit-avatar a3"><i></i></div>
-              <div class="orbit-avatar a4"><i></i></div>
-            </div>
             <div class="stage-glow"></div>
+
+            <button
+              type="button"
+              class="hub-core-hit"
+              id="hubCore"
+              title="卷包智控中枢"
+              @click="onHubCoreClick"
+            ></button>
+
+            <div class="hub-core-kpis" aria-hidden="false">
+              <div class="hub-kpi main">
+                <strong class="hub-equip-num">{% raw %}{{ formatNumber(production.equipment_total) }}{% endraw %}</strong>
+                <span>设备总数</span>
+              </div>
+              <i class="hub-kpi-divider"></i>
+              <div class="hub-kpi warn">
+                <strong class="hub-warn-num">{% raw %}{{ formatNumber(production.today_pending_count) }}{% endraw %}</strong>
+                <span>待处理预警</span>
+              </div>
+            </div>
+
+            <div class="hub-orbit" id="hubOrbit">
+              <button
+                type="button"
+                class="hub-node"
+                v-for="node in hubNodes"
+                :key="node.key"
+                :class="['node-' + node.key, { alert: node.alert }]"
+                :style="nodeStyle(node)"
+                :title="node.label"
+                @click="goDetail(node.key)"
+                @mouseenter="onHubNodeEnter(node.key)"
+                @mouseleave="onHubNodeLeave"
+              >
+                <i class="hub-node-dot"></i>
+                <div class="hub-node-card">
+                  <em>{% raw %}{{ node.label }}{% endraw %}</em>
+                  <strong>{% raw %}{{ node.display }}{% endraw %}</strong>
+                </div>
+              </button>
+            </div>
+
             <div class="stage-hub-label">卷包智控中枢</div>
           </div>
 
@@ -260,38 +254,45 @@
                 <i class="prod-chevron"></i>
                 <span>综合通知</span>
               </div>
-              <div class="notify-tabs">
+              <div class="notify-tabs" role="tablist">
                 <button
                   v-for="tab in notificationTabs"
                   :key="tab.key"
+                  type="button"
                   class="notify-tab"
                   :class="{ active: notificationTab === tab.key }"
                   @click="setNotificationTab(tab.key)"
                 >{% raw %}{{ tab.label }}{% endraw %}</button>
               </div>
+              <span class="notify-count" v-if="notifications.length">{% raw %}{{ notifications.length }}{% endraw %}</span>
             </div>
             <div class="prod-divider"></div>
-            <div class="notify-table">
-              <div class="notify-thead">
-                <span class="c-title">通知标题</span>
-                <span class="c-time">通知时间</span>
-                <span class="c-status">状态</span>
-                <span class="c-act">选项</span>
-              </div>
-              <div class="notify-tbody">
-                <div class="notify-tr" v-for="(item, idx) in notifications" :key="item.id">
-                  <span class="c-title">
-                    <i class="notify-idx">{% raw %}{{ idx + 1 }}{% endraw %}</i>
-                    <em>{% raw %}{{ item.title }}{% endraw %}</em>
-                  </span>
-                  <span class="c-time">{% raw %}{{ item.time }}{% endraw %}</span>
-                  <span class="c-status">{% raw %}{{ item.status }}{% endraw %}</span>
-                  <span class="c-act">
-                    <button class="notify-view-btn">查看</button>
-                  </span>
+            <div class="notify-feed" v-if="notifications.length">
+              <article
+                class="notify-item"
+                v-for="(item, idx) in notifications"
+                :key="item.id"
+                :class="[
+                  'cat-' + (item.category || 'other'),
+                  { unread: isNotifyUnread(item) }
+                ]"
+                :title="item.title"
+              >
+                <div class="notify-accent" aria-hidden="true"></div>
+                <div class="notify-body">
+                  <div class="notify-top">
+                    <span class="notify-cat">{% raw %}{{ notifyCategoryLabel(item.category) }}{% endraw %}</span>
+                    <span class="notify-status" :class="{ unread: isNotifyUnread(item) }">{% raw %}{{ item.status }}{% endraw %}</span>
+                  </div>
+                  <h4 class="notify-item-title">{% raw %}{{ item.title }}{% endraw %}</h4>
+                  <div class="notify-meta">
+                    <time class="notify-time">{% raw %}{{ formatNotifyTime(item.time) }}{% endraw %}</time>
+                    <button class="notify-link" type="button">查看详情</button>
+                  </div>
                 </div>
-              </div>
+              </article>
             </div>
+            <div class="notify-empty" v-else>暂无通知</div>
           </section>
         </div>
 
@@ -312,25 +313,31 @@
             </div>
             <div class="prod-divider"></div>
             <div class="quality-body">
-              <aside class="quality-aside">
-                <div class="prod-siren-frame">
-                  <div class="prod-siren">
-                    <div class="prod-siren-dome">
+              <aside class="quality-aside" :class="{ 'has-alert': qualityHasAlert }">
+                <button type="button" class="quality-alert-card" @click="goDetail('quality')">
+                  <div class="alert-orb crystal-orb" id="qualityAlertOrb" aria-hidden="true">
+                    <i class="orb-ring r1"></i>
+                    <i class="orb-ring r2"></i>
+                    <i class="orb-ring r3"></i>
+                    <div class="crystal-core">
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                        <path d="M12 2.5L20 8v8l-8 5.5L4 16V8l8-5.5zm0 3.2L7.2 9v6l4.8 3.3L16.8 15V9L12 5.7z"/>
+                        <path d="M11.2 9.2h1.6v4.2h-1.6zm0 5.4h1.6V16h-1.6z"/>
                       </svg>
                     </div>
-                    <div class="prod-siren-base"></div>
                   </div>
-                </div>
-                <div class="quality-aside-metric">
-                  <div class="quality-aside-num">
-                    <strong>{% raw %}{{ quality.today_pending_count }}{% endraw %}</strong>
-                    <span>条</span>
+                  <div class="qa-metric">
+                    <div class="qa-kicker">今日未处理</div>
+                    <div class="qa-num">
+                      <strong
+                        data-tween-num
+                        :data-to="quality.today_pending_count"
+                      >{% raw %}{{ quality.today_pending_count }}{% endraw %}</strong>
+                      <span>条</span>
+                    </div>
+                    <div class="qa-sub">质量预警</div>
                   </div>
-                  <div class="quality-aside-sub">未处理预警</div>
-                </div>
-                <button class="quality-aside-link" @click="goDetail('quality')">-查看详情-</button>
+                </button>
               </aside>
               <div class="quality-ranks">
                 <div class="rank-block">
@@ -358,20 +365,17 @@
               </div>
             </div>
             <div class="quality-entries">
-              <div
-                class="qe-btn"
+              <button
+                type="button"
+                class="qe-card"
                 v-for="entry in quality.entries"
                 :key="entry.key"
+                :class="'qe-' + entry.key"
                 @click="goDetail('quality')"
               >
-                <div class="qe-hex">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 18l4-4 3 2 5-7 4 5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                    <path d="M14 7l3-1 1 3-3 1z" fill="currentColor"/>
-                  </svg>
-                </div>
-                <span>{% raw %}{{ entry.label }}{% endraw %}</span>
-              </div>
+                <span class="qe-icon" aria-hidden="true" v-html="qualityEntryIcon(entry.key)"></span>
+                <span class="qe-label">{% raw %}{{ entry.label }}{% endraw %}</span>
+              </button>
             </div>
           </section>
 
@@ -397,7 +401,7 @@
                   :class="{ active: slimType === 'normal' }"
                   @click="setSlimType('normal')"
                 >非细支</button>
-                <button class="consum-detail-btn" @click="goDetail('consumption')">查看详情</button>
+                <button class="prod-detail-btn" @click="goDetail('consumption')">查看详情</button>
               </div>
             </div>
             <div class="prod-divider"></div>
@@ -423,8 +427,12 @@
     </dv-full-screen-container>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{{ url_for('common.static', filename='js/vendor/echarts.min.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/vendor/gsap.min.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/vendor/three.min.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/chart-theme.js') }}"></script>
   <script src="{{ url_for('common.static', filename='js/motion.js') }}"></script>
+  <script src="{{ url_for('common.static', filename='js/hub-stage.js') }}"></script>
   <script src="{{ url_for('common.static', filename='js/common.js') }}"></script>
   <script src="{{ url_for('home.static', filename='js/dashboard.js') }}"></script>
 </body>

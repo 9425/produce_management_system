@@ -1,0 +1,8 @@
+#!/Users/yh9425/Documents/2026.8.16_produce_system/2026.6.10_production_management_system/2026.6.10_production_management_system/DataV-master/production_system/.venv/bin/python3
+# -*- coding: utf-8 -*-
+import re
+import sys
+from pip._internal.cli.main import main
+if __name__ == '__main__':
+    sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])
+    sys.exit(main())

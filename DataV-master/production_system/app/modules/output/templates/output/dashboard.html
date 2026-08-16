@@ -42,21 +42,20 @@
                   </div>
                 </div>
                 <div class="progress-list">
-                  <div class="progress-card" v-for="item in brandProgress" :key="item.brand">
-                    <div class="progress-card-head">
-                      <span class="progress-brand" :title="item.brand">{% raw %}{{ item.brand }}{% endraw %}</span>
-                      <span class="progress-percent">
+                  <div class="bp-row" v-for="item in brandProgress" :key="item.brand">
+                    <div class="bp-meta">
+                      <span class="bp-brand" :title="item.brand">{% raw %}{{ item.brand }}{% endraw %}</span>
+                      <strong class="bp-pct">
                         <span data-tween-num :data-to="item.percent">{% raw %}{{ item.percent }}{% endraw %}</span>%
-                      </span>
+                      </strong>
                     </div>
-                    <div class="hex-bar-track">
+                    <div class="bp-track">
                       <div
-                        class="hex-bar-fill"
+                        class="bp-fill"
                         data-tween-progress
                         :data-to="item.percent"
-                      >
-                        <i class="hex-bar-cap"></i>
-                      </div>
+                        :class="{ full: item.percent >= 100, low: item.percent < 50 }"
+                      ></div>
                     </div>
                   </div>
                 </div>
@@ -119,29 +118,16 @@
 
         <main class="output-right">
           <div class="kpi-row">
-            <div class="kpi-card" v-for="card in kpiCards" :key="card.key">
-              <span class="kpi-corner kpi-corner-tl"></span>
-              <span class="kpi-corner kpi-corner-tr"></span>
-              <span class="kpi-corner kpi-corner-bl"></span>
-              <span class="kpi-corner kpi-corner-br"></span>
-              <div class="kpi-icon">
-                <div class="kpi-3d">
-                  <div class="kpi-base">
-                    <i class="kpi-base-layer l3"></i>
-                    <i class="kpi-base-layer l2"></i>
-                    <i class="kpi-base-layer l1"></i>
-                  </div>
-                  <div class="kpi-cube-box">
-                    <div class="kpi-orbit-ring"></div>
-                    <span class="kpi-orbit-dot"></span>
-                    <div class="kpi-cube">
-                      <svg class="kpi-gear-svg" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5.5" fill="#fff"/>
-                        <path fill="#1a9fd4" d="M12 2.2l1.1 2.2 2.4-.3-.6 2.3 2.1 1.2-2.1 1.2.6 2.3-2.4-.3L12 12.8l-1.1-2.2-2.4.3.6-2.3-2.1-1.2 2.1-1.2-.6-2.3 2.4.3L12 2.2z"/>
-                      </svg>
-                    </div>
-                  </div>
-                </div>
+            <div
+              class="kpi-card"
+              v-for="card in kpiCards"
+              :key="card.key"
+              :class="'kpi-' + card.key"
+            >
+              <span class="kpi-accent" aria-hidden="true"></span>
+              <div class="kpi-crystal" aria-hidden="true">
+                <i class="kpi-ring"></i>
+                <div class="kpi-core" v-html="kpiIcon(card.key)"></div>
               </div>
               <div class="kpi-data">
                 <div
@@ -151,7 +137,7 @@
                 >{% raw %}{{ formatNumber(card.value) }}{% endraw %}</div>
                 <div class="kpi-label">{% raw %}{{ card.label }}{% endraw %}</div>
               </div>
-              <div class="kpi-glow"></div>
+              <div class="kpi-glow" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -179,7 +165,11 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <tr v-for="row in schedule.rows" :key="row.brand">
+                        <tr
+                          class="schedule-row"
+                          v-for="row in schedule.rows"
+                          :key="row.brand"
+                        >
                           <td class="brand-col">{% raw %}{{ row.brand }}{% endraw %}</td>
                           <td>{% raw %}{{ formatNumber(row.month_plan) }}{% endraw %}</td>
                           <td>{% raw %}{{ formatNumber(row.current_output) }}{% endraw %}</td>
@@ -215,7 +205,7 @@
     </dv-full-screen-container>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{{ url_for('common.static', filename='js/vendor/gsap.min.js') }}"></script>
   <script src="{{ url_for('common.static', filename='js/motion.js') }}"></script>
   <script src="{{ url_for('common.static', filename='js/common.js') }}"></script>
   <script src="{{ url_for('output.static', filename='js/dashboard.js') }}"></script>

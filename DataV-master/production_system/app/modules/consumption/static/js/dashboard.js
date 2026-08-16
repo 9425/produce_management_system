@@ -73,6 +73,11 @@ new Vue({
       if (this.unit.indexOf('支') >= 0) return '支'
       return this.unit.split('/')[0] || this.unit
     },
+    totalAbnormalGroups: function () {
+      return (this.centerBubbles || []).reduce(function (sum, item) {
+        return sum + (Number(item.groups) || 0)
+      }, 0)
+    },
   },
   mounted: function () {
     var self = this
@@ -82,6 +87,7 @@ new Vue({
     this.fetchDashboard()
   },
   beforeDestroy: function () {
+    this.killCenterMotion()
     this.disposeCharts()
   },
   methods: {
@@ -91,6 +97,27 @@ new Vue({
         if (chart) chart.dispose()
       }.bind(this))
       this.chartInstances = {}
+    },
+    prefersReducedMotion: function () {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    },
+    bubbleTone: function (bubble) {
+      var n = Number(bubble && bubble.groups)
+      return n >= 6 ? 'warn' : 'info'
+    },
+    killCenterMotion: function () {
+      if (window.ConsumptionRadar && window.ConsumptionRadar.destroy) {
+        window.ConsumptionRadar.destroy()
+      }
+      this._centerMotionReady = false
+    },
+    playCenterMotion: function () {
+      this.killCenterMotion()
+      if (!this.isOverview) return
+      var stage = document.querySelector('.consumption-center .cc-radar-stage')
+      if (!stage || !window.ConsumptionRadar) return
+      window.ConsumptionRadar.mount(stage)
+      this._centerMotionReady = true
     },
     fetchDashboard: function () {
       var self = this
@@ -124,18 +151,24 @@ new Vue({
             self.$nextTick(function () {
               self.renderAllCharts()
               self.afterDashboardPaint({
-                pulseSelector: '.consumption-panel, .cd-panel',
+                pulseSelector: '.consumption-panel, .cc-node, .cc-target-card',
                 onAlways: function () {
                   setTimeout(function () {
                     self.renderAllCharts()
                     self.resizeCharts()
+                    self.playCenterMotion()
+                    if (window.ConsumptionRadar && window.ConsumptionRadar.resize) {
+                      window.ConsumptionRadar.resize()
+                    }
                   }, 300)
                 },
               })
+              self.playCenterMotion()
             })
             return
           }
 
+          self.killCenterMotion()
           self.disposeCharts()
           self.asOf = data.as_of || ''
           self.unit = data.unit || '米/箱'
